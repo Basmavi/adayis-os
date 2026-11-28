@@ -1,0 +1,31 @@
+name: ADAYIS OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'adayis-os.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip ac
+        run: unzip -q adayis-os.zip
+      - name: Disk alani ac
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          df -h /
+      - name: ISO uret
+        run: |
+          mkdir -p adayis-os/out
+          docker run --rm --privileged -v "$PWD/adayis-os":/work -w /work debian:trixie bash build.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ADAYIS-OS
+          path: adayis-os/out/
+          compression-level: 0
