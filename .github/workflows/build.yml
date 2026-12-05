@@ -9,20 +9,24 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - name: Zip ac
         run: unzip -q adayis-os.zip
       - name: Disk alani ac
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift /usr/local/.ghcup /usr/local/share/powershell /usr/local/julia* /opt/microsoft /opt/az /usr/lib/jvm
           sudo docker image prune -af
+          sudo apt-get clean
           df -h /
       - name: ISO uret
         run: |
           mkdir -p adayis-os/out
           docker run --rm --privileged -v "$PWD/adayis-os":/work -w /work debian:trixie bash build.sh
+      - name: Disk durumu
+        if: always()
+        run: df -h /
       - uses: actions/upload-artifact@v4
         if: always()
         with:
